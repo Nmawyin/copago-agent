@@ -2,6 +2,8 @@
 
 Reto #3 del hackIAthon Viamatica. Agente conversacional que ayuda al paciente a entender su beneficio antes de atenderse: recibe un síntoma, sugiere la especialidad, cruza datos con el plan de seguro y le dice cuánto pagará y qué hospital de la red le conviene más económicamente.
 
+![Copago respondiendo a "Me duele el pecho desde ayer" con tres hospitales ordenados por lo que pagaría el paciente](docs/screenshot.png)
+
 ---
 
 ## Cómo funciona
@@ -37,26 +39,29 @@ copagoTotal = deducibleAplicado + coaseguroPaciente
 ## Stack
 
 - **Next.js 14** (App Router) + TypeScript + Tailwind
-- **Claude Sonnet 4.6** vía `@anthropic-ai/sdk` con **tool use**
-- Deploy en **Vercel**
+- **Claude Haiku 4.5** vía `@anthropic-ai/sdk` con **tool use**
+- Pensado para **Vercel**: necesita `ANTHROPIC_API_KEY` en el servidor, por eso no hay demo pública en este repo
 
 ---
 
 ## Correr localmente
 
 ```bash
-pnpm install   # o npm install
+npm install
 cp .env.example .env.local
 # pega tu ANTHROPIC_API_KEY
-pnpm dev
+npm run dev
 ```
 
 Abrir [http://localhost:3000](http://localhost:3000).
 
-## Entregables hackIAthon
+```bash
+npm test      # cálculo de copago, redes, orden y tildes, sin llamar al modelo
+npm run lint
+npm run build
+```
 
-- **Agente funcional (público)**: _(URL de Vercel)_
-- **Repositorio**: este repo
+Los tests cubren la parte que no puede equivocarse (`src/lib/agent-tools.ts`). Lo que dice el modelo con esas cifras no tiene tests todavía.
 
 ## Decisiones de diseño
 
@@ -64,6 +69,10 @@ Abrir [http://localhost:3000](http://localhost:3000).
 2. **Selector de plan en UI**: en vez de hacer al paciente declarar su plan en lenguaje natural cada turno, lo seleccionas una vez y el contexto va al sistema.
 3. **Bucle de tool calls limitado a 5 iteraciones**: previene loops infinitos si el modelo se confunde.
 4. **Mensajes cortos**: el system prompt limita a 4-5 líneas — pacientes confundidos no leen párrafos.
+
+## Qué haría después
+
+Un set de conversaciones de prueba (síntoma ambiguo, plan equivocado, pregunta fuera de tema) que corra contra el modelo y falle si el agente da una cifra que no salió de una herramienta.
 
 ## Qué falta para producción real
 
